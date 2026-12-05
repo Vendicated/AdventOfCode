@@ -53,34 +53,35 @@ class Day5 < DaySingle(Buttons)
     end
   end
 
-  def sums(x, buttons : Buttons, seen : Set(Int32))
-    results = [] of Int32
+  def sums(x, buttons : Buttons, maxDepth = Int32::MAX, depth = 1, seen = Set(Int32).new)
+    sum = 0
 
     buttons.each do |fn|
       y = fn.call(x)
-      next if x == y || y > 9999 || seen.includes? y
 
-      results << y
+      next if x == y || y > 9999
+
+      if !seen.includes? y
+        sum += y
+      elsif maxDepth == Int32::MAX
+        next
+      end
+
       seen << y
 
-      results.concat sums(y, buttons, seen)
+      if depth < maxDepth
+        sum += sums(y, buttons, maxDepth, depth + 1, seen)
+      end
     end
 
-    results
+    sum
   end
 
   def run(input) : Tuple(Printable, Printable)
-    outcomes = Set(Int32).new
+    p1 = sums(0, input, 3)
+    p2 = sums(1, input)
 
-    input.each_repeated_permutation(3) do |(fn1, fn2, fn3)|
-      a = fn1.call(0)
-      b = fn1.call(fn2.call(0))
-      outcomes << a << b << fn3.call(b)
-    end
-
-    outcomes2 = sums(1, input, Set(Int32).new)
-
-    {outcomes.sum, outcomes2.sum}
+    {p1, p2}
   end
 end
 
