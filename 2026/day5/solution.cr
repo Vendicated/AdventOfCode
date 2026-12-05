@@ -2,14 +2,25 @@ require "../lib/day"
 
 alias Buttons = Array(Int32 -> Int32)
 
+def int_to_oct(i : Int32)
+  res = 0
+  (0..4).each do |n|
+    eights = 8 ** n
+    tens = 10 ** n
+
+    break if eights > i
+
+    res += (((i // eights)) % 8) * tens
+  end
+  res
+end
+
 class Day5 < DaySingle(Buttons)
   def parse_input(lines : Array(String)) : Buttons
     btns = lines[0]
 
     btns.scan(/\[(.+?)\]/).map do |match|
       case s = match[1]
-      when "oct"
-        ->(i : Int32) { i.to_s(8).to_i }
       when "bksp"
         ->(i : Int32) { i // 10 }
       when /^\*/
@@ -18,9 +29,23 @@ class Day5 < DaySingle(Buttons)
       when /^\//
         n = s[1].to_i
         ->(i : Int32) { i // n }
+      when "oct"
+        ->int_to_oct(Int32)
       when /\d->\d/
-        find, replace = s[0], s[3]
-        ->(i : Int32) { i.to_s.gsub(find, replace).to_i }
+        find, replace = s[0].to_i, s[3].to_i
+        ->(i : Int32) {
+          (0..3).each do |n|
+            mul = 10 ** n
+
+            break if n > 0 && mul > i
+
+            next unless (i // mul) % 10 == find
+
+            i = i - (find * mul) + (replace * mul)
+          end
+
+          i
+        }
       else
         n = s[0].to_i
         ->(i : Int32) { i * 10 + n }
