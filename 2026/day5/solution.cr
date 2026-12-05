@@ -15,7 +15,7 @@ def int_to_oct(i : Int32)
   res
 end
 
-class Day5 < DaySingle(Buttons)
+class Day5 < Day(Buttons)
   def parse_input(lines : Array(String)) : Buttons
     btns = lines[0]
 
@@ -53,7 +53,7 @@ class Day5 < DaySingle(Buttons)
     end
   end
 
-  def sums(x, buttons : Buttons, maxDepth = Int32::MAX, depth = 1, seen = Set(Int32).new)
+  def sums(x, buttons : Buttons, maxDepth = Int32::MAX, depth = 1, seen = Slice.new(10_000, false))
     sum = 0
 
     buttons.each do |fn|
@@ -61,13 +61,13 @@ class Day5 < DaySingle(Buttons)
 
       next if x == y || y > 9999
 
-      if !seen.includes? y
+      if !seen[y]
         sum += y
       elsif maxDepth == Int32::MAX
         next
       end
 
-      seen << y
+      seen[y] = true
 
       if depth < maxDepth
         sum += sums(y, buttons, maxDepth, depth + 1, seen)
@@ -77,11 +77,12 @@ class Day5 < DaySingle(Buttons)
     sum
   end
 
-  def run(input) : Tuple(Printable, Printable)
-    p1 = sums(0, input, 3)
-    p2 = sums(1, input)
+  def part1(input) : Printable
+    sums(0, input, 3)
+  end
 
-    {p1, p2}
+  def part2(input) : Printable
+    sums(1, input)
   end
 end
 
